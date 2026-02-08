@@ -1,0 +1,44 @@
+server:
+  port: 9000
+
+spring:
+  application:
+    name: netfliz-gateway
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+
+gateway:
+  jwt:
+    secret: ${JWT_SECRET:netfliz-secret-key}
+    expiration: 86400000  # 24 hours in milliseconds
+  rate-limit:
+    enabled: true
+    requests-per-minute: 100
+  routes:
+    - id: auth-service
+      path: /api/v1/auth/**
+      service-url: ${API_SERVICE_URL:http://localhost:8080}
+      strip-prefix: false
+      requires-auth: false
+    - id: api-service
+      path: /api/v1/main/**
+      service-url: ${API_SERVICE_URL:http://localhost:8080}
+      strip-prefix: true
+      requires-auth: true
+    - id: encoder-service
+      path: /api/v1/encoding/**
+      service-url: ${ENCODER_SERVICE_URL:http://localhost:8081}
+      strip-prefix: true
+      requires-auth: true
+    - id: graphql
+      path: /graphql
+      service-url: ${API_SERVICE_URL:http://localhost:8080}
+      strip-prefix: false
+      requires-auth: true
+
+logging:
+  level:
+    com.netfliz.gateway: DEBUG
